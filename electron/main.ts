@@ -14,10 +14,11 @@ import {
   CatActionCommand,
   CatSettings,
   CatStatusSnapshot,
+  CoatId,
   CursorBroadcast,
   OverlayBoundsInfo,
 } from '../src/shared/types';
-import { DEFAULT_SETTINGS, OVERLAY_HEIGHT } from '../src/shared/constants';
+import { COAT_PALETTES, DEFAULT_SETTINGS, OVERLAY_HEIGHT } from '../src/shared/constants';
 
 // Prevent multiple instances
 const gotLock = app.requestSingleInstanceLock();
@@ -71,7 +72,7 @@ function applyAutoLaunch(enabled: boolean): void {
   try {
     app.setLoginItemSettings({
       openAtLogin: enabled,
-      path: process.execPath,
+      path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath,
     });
   } catch (err) {
     console.warn('Failed to update login item settings:', err);
@@ -333,6 +334,15 @@ function buildActionMenuTemplate(): Electron.MenuItemConstructorOptions[] {
   }
 
   template.push(
+    {
+      label: 'Coat Color',
+      submenu: (Object.keys(COAT_PALETTES) as CoatId[]).map((id) => ({
+        label: COAT_PALETTES[id].name,
+        type: 'radio' as const,
+        checked: settings.coat === id,
+        click: () => updateSettings({ coat: id }),
+      })),
+    },
     { type: 'separator' },
     {
       label: 'Settings',
@@ -356,12 +366,17 @@ function updateTrayMenu(): void {
   tray.setContextMenu(menu);
 }
 
-function getRendererUrl(page: 'index.html' | 'settings.html'): string {
+function loadRendererPage(win: BrowserWindow, page: 'index.html' | 'settings.html'): void {
   const devServer = process.env.VITE_DEV_SERVER_URL;
   if (devServer) {
-    return `${devServer}/${page}`;
+    win.loadURL(`${devServer}/${page}`).catch((err) => {
+      console.error(`Failed to load ${page}:`, err);
+    });
+    return;
   }
-  return `file://${path.join(__dirname, '..', '..', 'dist', page)}`;
+  win.loadFile(path.join(__dirname, '..', '..', 'dist', page)).catch((err) => {
+    console.error(`Failed to load ${page}:`, err);
+  });
 }
 
 function createOverlayWindow(): void {
@@ -398,9 +413,7 @@ function createOverlayWindow(): void {
   overlayWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   overlayWindow.setIgnoreMouseEvents(true, { forward: true });
 
-  overlayWindow.loadURL(getRendererUrl('index.html')).catch((err) => {
-    console.error('Failed to load overlay:', err);
-  });
+  loadRendererPage(overlayWindow, 'index.html');
 
   overlayWindow.on('closed', () => {
     overlayWindow = null;
@@ -452,7 +465,7 @@ function openSettingsWindow(): void {
   const { display } = getCurrentDisplay();
   const wa = display.workArea;
   const width = 440;
-  const height = 620;
+  const height = 655;
 
   settingsWindow = new BrowserWindow({
     width,
@@ -474,9 +487,7 @@ function openSettingsWindow(): void {
   });
 
   settingsWindow.setMenu(null);
-  settingsWindow.loadURL(getRendererUrl('settings.html')).catch((err) => {
-    console.error('Failed to load settings:', err);
-  });
+  loadRendererPage(settingsWindow, 'settings.html');
 
   settingsWindow.on('closed', () => {
     settingsWindow = null;
