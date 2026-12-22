@@ -202,6 +202,19 @@ export const SettingsApp: React.FC = () => {
           />
         </label>
         <label className="toggle-row">
+          <span>Stop moving</span>
+          <input
+            type="checkbox"
+            checked={settings.stopMoving}
+            onChange={(e) =>
+              update({
+                stopMoving: e.target.checked,
+                followCursor: e.target.checked ? false : settings.followCursor,
+              })
+            }
+          />
+        </label>
+        <label className="toggle-row">
           <span>Start with Windows</span>
           <input
             type="checkbox"
