@@ -26,7 +26,12 @@ npm install
 npm run typecheck
 npm run build
 npm start
+npm run pack
+npm run dist
 ```
+
+- `npm run dist` builds the standalone portable Windows executable at `release/Desktop-Cat-1.0.0.exe` (and unpacked app at `release/win-unpacked/Desktop Cat.exe`). Just double-click it anytime—no Node.js or React server needed!
+- Right-click the cat or system tray icon to change **Coat Color**, trigger actions, open **Settings**, or exit.
 
 > Note: On Windows PowerShell with script execution restricted, use `npm.cmd` instead of `npm`.
 
