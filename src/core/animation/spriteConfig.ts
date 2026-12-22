@@ -112,10 +112,10 @@ export function getSpriteAnimForState(state: CatState, funnyVariant = 0): Sprite
 /** Keeps the original sprite art untouched for Ginger Tabby, with gentle tints for alternate coats. */
 export const COAT_CSS_FILTERS: Record<CoatId, string> = {
   ginger: 'none',
-  tuxedo: 'saturate(0.18) brightness(0.76) contrast(1.18)',
-  calico: 'hue-rotate(12deg) saturate(0.92) brightness(1.06)',
-  snow: 'saturate(0.28) brightness(1.22) contrast(0.95)',
-  charcoal: 'saturate(0.12) brightness(0.92) contrast(1.08)',
+  tuxedo: 'grayscale(0.92) brightness(0.68) contrast(1.32)',
+  calico: 'hue-rotate(-18deg) saturate(1.18) brightness(1.04)',
+  snow: 'saturate(0.18) brightness(1.28) contrast(0.92)',
+  charcoal: 'grayscale(0.95) brightness(0.94) contrast(1.12)',
 };
 
 let preloaded = false;
