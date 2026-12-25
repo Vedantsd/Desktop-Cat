@@ -231,6 +231,32 @@ function createCatTrayIcon(): Electron.NativeImage {
   return nativeImage.createFromBitmap(buf, { width: size, height: size });
 }
 
+function shutdownApp(): void {
+  if (isQuitting) return;
+  isQuitting = true;
+  if (cursorTimer) {
+    clearInterval(cursorTimer);
+    cursorTimer = null;
+  }
+  if (topMostTimer) {
+    clearInterval(topMostTimer);
+    topMostTimer = null;
+  }
+  try {
+    tray?.destroy();
+    tray = null;
+  } catch {}
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    settingsWindow.destroy();
+    settingsWindow = null;
+  }
+  if (overlayWindow && !overlayWindow.isDestroyed()) {
+    overlayWindow.destroy();
+    overlayWindow = null;
+  }
+  app.exit(0);
+}
+
 function sendCommand(command: CatActionCommand): void {
   if (overlayWindow && !overlayWindow.isDestroyed()) {
     overlayWindow.webContents.send('cat-command', command);
@@ -350,10 +376,7 @@ function buildActionMenuTemplate(): Electron.MenuItemConstructorOptions[] {
     },
     {
       label: 'Exit',
-      click: () => {
-        isQuitting = true;
-        app.quit();
-      },
+      click: () => shutdownApp(),
     }
   );
 
@@ -394,7 +417,7 @@ function createOverlayWindow(): void {
     movable: false,
     minimizable: false,
     maximizable: false,
-    closable: false,
+    closable: true,
     focusable: false,
     skipTaskbar: true,
     hasShadow: false,
@@ -528,10 +551,7 @@ function registerIpc(): void {
     openSettingsWindow();
   });
 
-  ipcMain.on('quit-app', () => {
-    isQuitting = true;
-    app.quit();
-  });
+  ipcMain.on('quit-app', () => shutdownApp());
 
   ipcMain.on('send-command', (_e, command: CatActionCommand) => {
     if (command.type === 'toggle_follow_cursor') {
@@ -625,9 +645,7 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => {
-  isQuitting = true;
-  if (cursorTimer) clearInterval(cursorTimer);
-  if (topMostTimer) clearInterval(topMostTimer);
+  shutdownApp();
 });
 
 app.on('window-all-closed', () => {
